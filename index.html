@@ -84,8 +84,8 @@ footer a{color:var(--muted)}
 <script>
 /* ===== CẤU HÌNH ===== */
 const CONFIG = {
-  // Bảng tính nhận bài từ Google Form (trang "Trang tính1" đã chuẩn hoá ngày)
-  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1xYirocXyXwKzgIB7aTXrWwqhOgfIYTc5JiSOeACJBJo/gviz/tq?tqx=out:csv&headers=1&gid=1213841808",
+  // Bảng tính nhận bài từ Google Form. Cột: Dấu thời gian | Tên bài | Bài thơ | Ngày sáng tác
+  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1xYirocXyXwKzgIB7aTXrWwqhOgfIYTc5JiSOeACJBJo/gviz/tq?tqx=out:csv&headers=1&gid=1186846908",
   // Link Google Form để tác giả nhập bài (để trống = không hiện công khai trên trang)
   FORM_URL: ""
 };
@@ -120,11 +120,11 @@ const mkey=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`:"
 const mlabel=k=>k==="khac"?"Chưa rõ ngày":`Tháng ${+k.slice(5)} năm ${k.slice(0,4)}`;
 
 function build(rows){
-  // Cột: Ngày | Tiêu đề | Nội dung
+  // Cột: Dấu thời gian | Tiêu đề | Nội dung | Ngày sáng tác (nếu có thì ưu tiên)
   const list=rows.slice(1).filter(r=>(r[2]||"").trim()).map(r=>{
     const text=r[2].replace(/\r/g,"").replace(/^\n+|\s+$/g,"");
     const title=(r[1]||"").trim()||text.split("\n")[0].replace(/[.,;:!?…]+$/,"");
-    const d=parseDate(r[0]);
+    const d=parseDate(r[3])||parseDate(r[0]);
     return {date:d,title,text,key:mkey(d),s:strip(title+"\n"+text)};
   });
   list.sort((a,b)=>(b.date||0)-(a.date||0));
