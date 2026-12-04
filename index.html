@@ -46,6 +46,11 @@ select{padding:.6rem .7rem;border:1.5px solid var(--line);border-radius:.6rem;ba
 .poem .text{font-family:"Noto Serif",serif;font-size:1.15rem;line-height:1.9;white-space:pre-wrap;width:fit-content;max-width:100%;margin:0 auto}
 .nav{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .empty{text-align:center;color:var(--muted);padding:3rem 0}
+.guide h2{font-family:"Noto Serif",serif;font-weight:600;font-size:1.5rem;margin:0 0 1rem;text-align:center}
+.guide h3{font-family:"Noto Serif",serif;color:var(--accent);font-size:1.1rem;margin:1.4rem 0 .4rem}
+.guide ol,.guide ul{padding-left:1.3rem;margin:.3rem 0}
+.guide li{margin:.35rem 0}
+.guide .tip{background:var(--accent-soft);border-radius:.6rem;padding:.7rem 1rem;margin-top:1.4rem}
 mark{background:#f6dfa4;color:inherit;border-radius:.15rem}
 footer{color:var(--muted);font-size:.8rem;text-align:center;padding:2.5rem 0 2rem}
 footer a{color:var(--muted)}
@@ -65,7 +70,10 @@ footer a{color:var(--muted)}
       <select id="month" aria-label="Chọn tháng"><option value="">Tất cả các tháng</option></select>
     </div>
     <div class="row" style="margin-top:.5rem;justify-content:space-between">
-      <button id="rand" class="btn">🎲 Đọc một bài bất kỳ</button>
+      <div class="row">
+        <button id="rand" class="btn">🎲 Đọc một bài bất kỳ</button>
+        <button id="help" class="btn ghost">❓ Hướng dẫn</button>
+      </div>
       <div class="size" role="group" aria-label="Cỡ chữ">
         <button class="btn ghost" data-d="-2" aria-label="Chữ nhỏ hơn">A−</button>
         <button class="btn ghost" data-d="2" aria-label="Chữ to hơn">A+</button>
@@ -77,6 +85,7 @@ footer a{color:var(--muted)}
 <main class="wrap" id="main"><p class="empty">Đang tải thơ…</p></main>
 
 <footer class="wrap">
+  <div style="margin-bottom:.4rem"><a href="#huong-dan">Hướng dẫn sử dụng</a></div>
   <div>© An Nhiên Poem · Thơ thuộc bản quyền của tác giả</div>
   <div id="authorLink" style="margin-top:.4rem"></div>
 </footer>
@@ -205,7 +214,42 @@ function showPoem(id){
   window.scrollTo({top:0});
 }
 
+function showGuide(){
+  main.innerHTML=`<article class="poem guide">
+  <h2>Hướng dẫn sử dụng</h2>
+  <h3>📖 Đọc thơ</h3>
+  <ul>
+    <li>Trang đầu liệt kê các bài thơ, <b>bài mới nhất ở trên cùng</b>, chia theo từng tháng.</li>
+    <li><b>Bấm vào một bài</b> để đọc trọn bài.</li>
+    <li>Đang đọc, bấm <b>← Bài trước</b> hoặc <b>Bài sau →</b> để đọc tiếp; bấm <b>Danh sách</b> hoặc chữ <b>An Nhiên Poem</b> trên cùng để về trang đầu.</li>
+  </ul>
+  <h3>🔍 Tìm bài thơ</h3>
+  <ul>
+    <li>Gõ vài chữ nhớ được vào ô <b>Tìm bài thơ…</b> (tên bài hoặc một câu trong bài).</li>
+    <li>Gõ <b>có dấu hay không dấu đều được</b>, ví dụ gõ "que huong" vẫn ra "quê hương". Chữ tìm thấy được tô vàng.</li>
+    <li>Muốn xem lại tất cả: xóa hết chữ trong ô tìm.</li>
+  </ul>
+  <h3>📅 Xem theo tháng</h3>
+  <ul><li>Bấm ô <b>Tất cả các tháng</b> rồi chọn tháng muốn xem. Số trong ngoặc là số bài của tháng đó.</li></ul>
+  <h3>🎲 Đọc một bài bất kỳ</h3>
+  <ul><li>Bấm nút này để trang chọn ngẫu nhiên một bài — cách hay để đọc lại những bài cũ.</li></ul>
+  <h3>🔠 Chữ to, chữ nhỏ</h3>
+  <ul><li>Bấm <b>A+</b> cho chữ to hơn, <b>A−</b> cho chữ nhỏ lại. Trang sẽ nhớ cỡ chữ cho lần sau.</li></ul>
+  <h3>📤 Gửi một bài cho người thân</h3>
+  <ul><li>Mở bài thơ, rồi chép địa chỉ trên thanh trình duyệt (hoặc bấm nút Chia sẻ của điện thoại) và gửi qua Zalo, Messenger… Người nhận bấm vào là mở đúng bài đó.</li></ul>
+  <h3>📱 Đặt trang lên màn hình điện thoại</h3>
+  <ul>
+    <li><b>Android (Chrome):</b> bấm dấu ⋮ góc trên → <b>Thêm vào màn hình chính</b>.</li>
+    <li><b>iPhone (Safari):</b> bấm nút Chia sẻ (ô vuông có mũi tên) → <b>Thêm vào MH chính</b>.</li>
+  </ul>
+  <div class="tip">Bài thơ mới thường hiện lên trang vài phút sau khi tác giả gửi. Nếu chưa thấy, hãy tải lại trang.</div>
+  </article>
+  <div class="nav"><span></span><button class="btn ghost" data-home="1">Về danh sách thơ</button><span></span></div>`;
+  window.scrollTo({top:0});
+}
+
 function route(){
+  if(location.hash==="#huong-dan"){showGuide();return}
   const m=location.hash.match(/^#bai-(\d+)/);
   m?showPoem(+m[1]):showList();
 }
@@ -218,6 +262,7 @@ main.addEventListener("click",e=>{
 $("home").onclick=()=>{$("q").value="";$("month").value="";location.hash="";showList()};
 $("q").addEventListener("input",()=>{if(location.hash)history.replaceState(null,"",location.pathname);showList()});
 $("month").onchange=()=>{if(location.hash)history.replaceState(null,"",location.pathname);showList()};
+$("help").onclick=()=>{location.hash="huong-dan"};
 $("rand").onclick=()=>{if(POEMS.length)location.hash="bai-"+POEMS[Math.floor(Math.random()*POEMS.length)].id};
 window.addEventListener("hashchange",route);
 
