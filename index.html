@@ -56,6 +56,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand h1 span{font-style:normal;font-weight:500;font-size:.5em;letter-spacing:.3em;display:block;color:var(--vang-nhat);margin-top:.35rem;text-transform:uppercase}
 .brand .author{margin:.55rem 0 0;font-family:"Noto Serif",serif;font-weight:600;font-size:1.05rem;letter-spacing:.04em;color:#fbf4e4}
 .brand .author::before,.brand .author::after{content:"";display:inline-block;width:1.6rem;height:1px;background:var(--vang-nhat);vertical-align:middle;margin:0 .6rem}
+.avatar{display:block;width:5.2rem;height:5.2rem;margin:.9rem auto 0;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--vang-nhat),var(--vang));box-shadow:0 6px 18px -6px rgba(0,0,0,.45);transition:transform .2s}
+.avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--tim)}
+.avatar:hover{transform:scale(1.04)}
 .brand p{margin:.4rem 0 0;font-family:"Noto Serif",serif;font-style:italic;color:#dccfe0;font-size:.92rem}
 .bridge{display:block;width:100%;max-width:40rem;margin:.6rem auto 0;height:auto;position:relative}
 
@@ -127,6 +130,15 @@ mark{background:#f3dea6;color:inherit;border-radius:.2rem;padding:0 .05em}
 .msg{border-radius:10px;padding:.8rem 1rem;margin-top:1rem}
 .msg.ok{background:#e6f0e1;color:#2f5a27}.msg.err{background:#f7e3df;color:var(--son)}
 
+/* ===== Về tác giả ===== */
+.about .portrait{display:block;width:min(15rem,70%);margin:0 auto 1rem;border-radius:4px;border:1px solid var(--vang-nhat);padding:6px;background:#fff;box-shadow:0 12px 26px -16px rgba(63,35,80,.55)}
+.about .name{text-align:center;font-family:"Noto Serif",serif;font-weight:600;font-size:1.45rem;color:var(--tim);margin:0}
+.about .facts{list-style:none;padding:0;margin:.5rem auto 0;text-align:center;color:#4a4050}
+.about .facts li{margin:.25rem 0}
+.about figure{margin:1.8rem 0 0}
+.about figure img{display:block;width:100%;border-radius:4px;border:1px solid var(--vien)}
+.about figcaption{text-align:center;font-style:italic;font-family:"Noto Serif",serif;color:var(--nhat);font-size:.85rem;margin-top:.5rem}
+
 /* ===== Trạng thái trống ===== */
 .empty{text-align:center;color:var(--nhat);padding:3.5rem 1rem}
 .empty svg{width:3.2rem;height:3.2rem;color:var(--vang);display:block;margin:0 auto .8rem}
@@ -173,7 +185,7 @@ footer .lotus{width:1.6rem;height:1.6rem;color:var(--vang-nhat);display:block;ma
 <header class="hero">
   <div class="wrap">
     <div class="topbar">
-      <a href="#huong-dan">Hướng dẫn</a>
+      <div class="row" style="gap:.4rem"><a href="#tac-gia">Tác giả</a><a href="#huong-dan">Hướng dẫn</a></div>
       <div class="size" role="group" aria-label="Cỡ chữ">
         <button type="button" data-d="-2" aria-label="Chữ nhỏ hơn">A−</button>
         <button type="button" data-d="2" aria-label="Chữ to hơn">A+</button>
@@ -182,6 +194,7 @@ footer .lotus{width:1.6rem;height:1.6rem;color:var(--vang-nhat);display:block;ma
     <div class="brand" id="home" role="link" tabindex="0" aria-label="Về trang đầu">
       <div class="kicker">Thi tập</div>
       <h1>An Nhiên<span>Poem</span></h1>
+      <a class="avatar" href="#tac-gia" aria-label="Về tác giả Tôn Thất Dụng"><img src="img/avatar.jpg" alt="Chân dung nhà thơ Tôn Thất Dụng" width="160" height="160"></a>
       <div class="author">Thơ Tôn Thất Dụng</div>
       <p id="sub">Nơi lưu giữ những vần thơ</p>
     </div>
@@ -374,6 +387,27 @@ function showPoem(id){
   toTop();
 }
 
+function showAbout(){
+  document.title="Về tác giả · An Nhiên Poem";
+  main.innerHTML=`<article class="poem page about">${FRAME}
+  <h2>Về tác giả</h2>
+  ${ICON("i-orn","orn")}
+  <img class="portrait" src="img/chan-dung.jpg" alt="Chân dung nhà thơ Tôn Thất Dụng" loading="lazy">
+  <p class="name">Tôn Thất Dụng</p>
+  <ul class="facts">
+    <li>Sinh năm 1956</li>
+    <li>Cựu giảng viên Khoa Ngữ văn<br>Trường Đại học Sư phạm Huế</li>
+  </ul>
+  <figure>
+    <img src="img/gia-dinh.jpg" alt="Tác giả Tôn Thất Dụng bên các cháu" loading="lazy">
+    <figcaption>Bên các cháu</figcaption>
+  </figure>
+  ${ICON("i-lotus","sign-lotus")}
+  </article>
+  <div class="nav"><span></span><button class="btn ghost" data-home="1">Đọc thơ</button><span></span></div>`;
+  toTop();
+}
+
 function showGuide(){
   main.innerHTML=`<article class="poem page guide">${FRAME}
   <h2>Hướng dẫn sử dụng</h2>
@@ -384,6 +418,8 @@ function showGuide(){
     <li><b>Bấm vào một bài</b> để đọc trọn bài.</li>
     <li>Đang đọc, bấm <b>← Bài trước</b> hoặc <b>Bài sau →</b> để đọc tiếp; bấm <b>Danh sách</b> hoặc chữ <b>An Nhiên</b> trên cùng để về trang đầu.</li>
   </ul>
+  <h3>👤 Về tác giả</h3>
+  <ul><li>Bấm vào <b>ảnh tròn</b> của tác giả ở đầu trang, hoặc chữ <b>Tác giả</b> ở góc trên, để xem đôi dòng về nhà thơ.</li></ul>
   <h3>🔍 Tìm bài thơ</h3>
   <ul>
     <li>Gõ vài chữ nhớ được vào ô <b>Tìm bài thơ…</b> (tên bài hoặc một câu trong bài).</li>
@@ -465,6 +501,7 @@ function route(){
   document.title="An Nhiên Poem";
   if(location.hash===CONFIG.WRITE_HASH){showWrite();return}
   if(location.hash==="#huong-dan"){showGuide();return}
+  if(location.hash==="#tac-gia"){showAbout();return}
   const m=location.hash.match(/^#bai-(\d+)/);
   m?showPoem(+m[1]):showList();
 }
@@ -478,7 +515,7 @@ main.addEventListener("click",e=>{
 });
 const clearHash=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search)};
 function goHome(){$("q").value="";$("month").value="";clearHash();route()}
-$("home").onclick=goHome;
+$("home").onclick=e=>{if(!e.target.closest(".avatar"))goHome()};
 $("home").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}};
 $("q").addEventListener("input",()=>{clearHash();document.title="An Nhiên Poem";showList()});
 $("month").onchange=()=>{clearHash();document.title="An Nhiên Poem";showList()};
