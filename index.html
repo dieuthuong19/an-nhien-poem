@@ -313,6 +313,9 @@ function hl(s,q){
   return out.join("");
 }
 
+// Cuộn tới ngay dưới phần đầu trang (không phải lên tận cùng)
+function toTop(){const h=document.querySelector(".hero").offsetHeight;if(window.scrollY>h||window.scrollY<h-4)window.scrollTo({top:h})}
+
 function emptyBox(title,sub){return `<div class="empty">${ICON("i-lotus")}<b>${title}</b>${sub||""}</div>`}
 
 function showList(){
@@ -351,7 +354,7 @@ function showPoem(id){
     <button class="btn ghost" data-home="1">Danh sách</button>
     ${newer?`<button class="btn ghost" data-id="${newer.id}">Bài sau →</button>`:"<span></span>"}
   </div>`;
-  window.scrollTo({top:0,behavior:"smooth"});
+  toTop();
 }
 
 function showGuide(){
@@ -386,7 +389,7 @@ function showGuide(){
   <div class="tip">Bài thơ mới thường hiện lên trang vài phút sau khi tác giả gửi. Nếu chưa thấy, hãy tải lại trang.</div>
   </article>
   <div class="nav"><span></span><button class="btn ghost" data-home="1">Về danh sách thơ</button><span></span></div>`;
-  window.scrollTo({top:0});
+  toTop();
 }
 
 function showWrite(){
@@ -410,7 +413,7 @@ function showWrite(){
   const keep=()=>LS.set("anp_draft",JSON.stringify({t:$("wTitle").value,x:$("wText").value}));
   $("wTitle").oninput=keep; $("wText").oninput=keep;
   $("wSend").onclick=sendPoem;
-  window.scrollTo({top:0});
+  toTop();
 }
 
 async function sendPoem(){
