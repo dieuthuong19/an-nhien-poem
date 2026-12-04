@@ -356,8 +356,7 @@ function showPoem(id){
     <h2>${esc(p.title)}</h2>
     <div class="date">${fmtLong(p.date)}</div>
     ${ICON("i-orn","orn")}
-    <div class="text">${p.text.split("
-").map(l=>l.trim()?`<div class="l">${esc(l)}</div>`:`<div class="gap"></div>`).join("")}</div>
+    <div class="text">${p.text.split("\n").map(l=>l.trim()?`<div class="l">${esc(l)}</div>`:`<div class="gap"></div>`).join("")}</div>
     ${ICON("i-lotus","sign-lotus")}
   </article>
   <div class="share-row"><button class="btn ghost" data-share="1">${ICON("i-share")}Gửi bài này cho người thân</button></div>
