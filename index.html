@@ -115,7 +115,7 @@ mark{background:#f3dea6;color:inherit;border-radius:.2rem;padding:0 .05em}
 @media (max-width:560px){.nav .btn{padding:.5rem .75rem;font-size:.9rem}}
 .back-row{margin:1.1rem 0 -.6rem}
 .back-row .btn{padding:.45rem 1rem;font-size:.92rem}
-.share-row{display:flex;justify-content:center;margin:0 0 1rem}
+.share-row{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem;margin:0 0 1rem}
 
 /* ===== Hướng dẫn & viết bài ===== */
 .page h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:2rem;text-align:center;margin:0;color:var(--tim)}
@@ -294,13 +294,23 @@ const fmtLong=d=>d?`ngày ${d.getDate()} tháng ${d.getMonth()+1} năm ${d.getFu
 const mkey=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`:"khac";
 const mlabel=k=>k==="khac"?"Chưa rõ ngày":`Tháng ${+k.slice(5)} · ${k.slice(0,4)}`;
 
+// Bài sửa = một hàng mới, đầu nội dung có dấu ⟦sửa:<dấu thời gian bài gốc>⟧ → thay bản cũ
+const EDIT_RE=/^⟦sửa:([^⟧]+)⟧\n?/;
 function build(rows){
   // Cột: Dấu thời gian | Tiêu đề | Nội dung | Ngày sáng tác (nếu có thì ưu tiên)
-  const list=rows.slice(1).filter(r=>(r[2]||"").trim()).map(r=>{
-    const text=r[2].replace(/\r/g,"").replace(/^\n+|\s+$/g,"");
+  const by=new Map();
+  rows.slice(1).forEach((r,i)=>{
+    let raw=(r[2]||"").replace(/\r/g,""), ts=(r[0]||"").trim();
+    const m=raw.match(EDIT_RE);
+    if(m){ts=m[1];raw=raw.slice(m[0].length);if(!by.has(ts))return}
+    else if(by.has(ts)) ts+="·"+i;
+    by.set(ts,{r,raw,ts});
+  });
+  const list=[...by.values()].filter(o=>o.raw.trim()).map(({r,raw,ts})=>{
+    const text=raw.replace(/^\n+|\s+$/g,"");
     const title=(r[1]||"").trim()||text.split("\n")[0].replace(/[.,;:!?…]+$/,"");
-    const d=parseDate(r[3])||parseDate(r[0]);
-    return {date:d,title,text,key:mkey(d),s:strip(title+"\n"+text)};
+    const d=parseDate(r[3])||parseDate(ts);
+    return {date:d,title,text,ts,key:mkey(d),s:strip(title+"\n"+text)};
   });
   list.sort((a,b)=>(b.date||0)-(a.date||0));
   list.forEach((p,i)=>p.id=list.length-i); // id ổn định theo thứ tự cũ → mới
@@ -381,7 +391,7 @@ function showPoem(id){
     <div class="text">${p.text.split("\n").map(l=>l.trim()?`<div class="l">${esc(l)}</div>`:`<div class="gap"></div>`).join("")}</div>
     ${ICON("i-lotus","sign-lotus")}<div class="sign">Tôn Thất Dụng</div>
   </article>
-  <div class="share-row"><button class="btn ghost" data-share="1">${ICON("i-share")}Gửi bài này cho người thân</button></div>
+  <div class="share-row"><button class="btn ghost" data-share="1">${ICON("i-share")}Gửi bài này cho người thân</button>${LS.get("anp_author")?`<button class="btn ghost" data-edit="${p.id}">${ICON("i-pen")}Sửa bài này</button>`:""}</div>
   <div class="nav">
     ${older?`<button class="btn ghost" data-id="${older.id}">← Bài trước</button>`:"<span></span>"}
     <button class="btn ghost" data-home="1">Danh sách</button>
@@ -448,26 +458,32 @@ function showGuide(){
   toTop();
 }
 
-function showWrite(){
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+let EDITING=null;
+function showWrite(edit){
   LS.set("anp_author","1"); $("write").hidden=false;
-  const today=new Date(); const iso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+  EDITING=edit||null;
+  const iso=isoD(new Date());
   main.innerHTML=`${BACK}<article class="poem page write">${FRAME}
-  <h2>Viết bài thơ mới</h2>
+  <h2>${edit?"Sửa bài thơ":"Viết bài thơ mới"}</h2>
   ${ICON("i-orn","orn")}
   <label for="wTitle">Tên bài thơ <small>(có thể bỏ trống)</small></label>
   <input id="wTitle" type="text" autocomplete="off">
   <label for="wText">Bài thơ</label>
   <textarea id="wText" placeholder="Chép hoặc gõ bài thơ vào đây…"></textarea>
   <label for="wDate">Ngày sáng tác</label>
-  <input id="wDate" type="date" value="${iso}" max="${iso}">
-  <div class="hint">Để nguyên là hôm nay. Chép lại thơ cũ thì chọn đúng ngày đã viết.</div>
-  <button id="wSend" type="button" class="btn send">${ICON("i-pen")}Gửi bài thơ</button>
+  <input id="wDate" type="date" value="${edit&&edit.date?isoD(edit.date):iso}" max="${iso}">
+  <div class="hint">${edit?"Sửa chữ hoặc đổi ngày rồi bấm Lưu. Trang sẽ thay bài cũ bằng bài đã sửa.":"Để nguyên là hôm nay. Chép lại thơ cũ thì chọn đúng ngày đã viết."}</div>
+  <button id="wSend" type="button" class="btn send">${ICON("i-pen")}${edit?"Lưu bài đã sửa":"Gửi bài thơ"}</button>
   <div id="wMsg" role="status"></div>
   </article>
   <div class="nav"><span></span><button class="btn ghost" data-home="1">Về danh sách thơ</button><span></span></div>`;
-  const saved=LS.get("anp_draft"); if(saved){try{const d=JSON.parse(saved);$("wTitle").value=d.t||"";$("wText").value=d.x||""}catch(e){}}
-  const keep=()=>LS.set("anp_draft",JSON.stringify({t:$("wTitle").value,x:$("wText").value}));
-  $("wTitle").oninput=keep; $("wText").oninput=keep;
+  if(edit){$("wTitle").value=edit.title;$("wText").value=edit.text}
+  else{
+    const saved=LS.get("anp_draft"); if(saved){try{const d=JSON.parse(saved);$("wTitle").value=d.t||"";$("wText").value=d.x||""}catch(e){}}
+    const keep=()=>LS.set("anp_draft",JSON.stringify({t:$("wTitle").value,x:$("wText").value}));
+    $("wTitle").oninput=keep; $("wText").oninput=keep;
+  }
   $("wSend").onclick=sendPoem;
   toTop();
 }
@@ -475,20 +491,27 @@ function showWrite(){
 async function sendPoem(){
   const t=$("wTitle").value.trim(), x=$("wText").value.replace(/\s+$/,""), d=$("wDate").value, msg=$("wMsg"), b=$("wSend");
   if(!x.trim()){msg.className="msg err";msg.textContent="Bố chưa nhập bài thơ ạ.";$("wText").focus();return}
-  b.disabled=true; b.lastChild.textContent="Đang gửi…"; msg.className=""; msg.textContent="";
+  const ed=EDITING, label=ed?"Lưu bài đã sửa":"Gửi bài thơ";
+  b.disabled=true; b.lastChild.textContent=ed?"Đang lưu…":"Đang gửi…"; msg.className=""; msg.textContent="";
   const f=new URLSearchParams();
-  f.append(CONFIG.F_TITLE,t); f.append(CONFIG.F_TEXT,x);
+  f.append(CONFIG.F_TITLE,t); f.append(CONFIG.F_TEXT,ed?`⟦sửa:${ed.ts}⟧\n`+x:x);
   if(d){const [y,m,dd]=d.split("-");f.append(CONFIG.F_DATE+"_year",+y);f.append(CONFIG.F_DATE+"_month",+m);f.append(CONFIG.F_DATE+"_day",+dd)}
   try{
     await fetch(CONFIG.FORM_POST,{method:"POST",mode:"no-cors",body:f});
-    LS.set("anp_draft","");
-    $("wTitle").value=""; $("wText").value="";
-    msg.className="msg ok"; msg.textContent="✅ Đã gửi xong! Bài sẽ hiện trên trang sau ít phút.";
+    if(ed){
+      // Hiện ngay bản sửa trên máy này, rồi tải lại từ bảng
+      const p=POEMS.find(q=>q.ts===ed.ts); if(p){p.title=t||x.split("\n")[0];p.text=x;if(d)p.date=parseDate(d);p.key=mkey(p.date);p.s=strip(p.title+"\n"+x)}
+      msg.className="msg ok"; msg.textContent="✅ Đã lưu bài sửa! Mọi người sẽ thấy bản mới sau ít phút.";
+    }else{
+      LS.set("anp_draft","");
+      $("wTitle").value=""; $("wText").value="";
+      msg.className="msg ok"; msg.textContent="✅ Đã gửi xong! Bài sẽ hiện trên trang sau ít phút.";
+    }
     setTimeout(async()=>{await load();fillMonths()},4000);
   }catch(e){
     msg.className="msg err"; msg.textContent="Chưa gửi được — có thể mạng đang yếu. Bài vẫn được giữ nguyên, bố thử bấm Gửi lại nhé.";
   }
-  b.disabled=false; b.lastChild.textContent="Gửi bài thơ";
+  b.disabled=false; b.lastChild.textContent=label;
 }
 
 let toastT;
@@ -504,6 +527,8 @@ function route(){
   document.title="An Nhiên Poem";
   if(location.hash===CONFIG.WRITE_HASH){showWrite();return}
   if(location.hash==="#huong-dan"){showGuide();return}
+  const se=location.hash.match(/^#sua-bai-(\d+)/);
+  if(se){const p=POEMS.find(q=>q.id===+se[1]);if(p){showWrite(p);return}}
   if(location.hash==="#tac-gia"){showAbout();return}
   const m=location.hash.match(/^#bai-(\d+)/);
   m?showPoem(+m[1]):showList();
@@ -511,8 +536,9 @@ function route(){
 
 /* ===== Sự kiện ===== */
 main.addEventListener("click",e=>{
-  const b=e.target.closest("[data-id],[data-home],[data-share]"); if(!b) return;
+  const b=e.target.closest("[data-id],[data-home],[data-share],[data-edit]"); if(!b) return;
   if(b.dataset.share){sharePoem();return}
+  if(b.dataset.edit){location.hash="sua-bai-"+b.dataset.edit;return}
   if(b.dataset.home){goHome();return}
   location.hash="bai-"+b.dataset.id;
 });
