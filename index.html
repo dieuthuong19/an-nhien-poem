@@ -309,7 +309,6 @@ function fillMonths(){
   $("month").innerHTML='<option value="">Mọi tháng</option>'+
     keys.map(k=>`<option value="${k}">${mlabel(k)} (${POEMS.filter(p=>p.key===k).length} bài)</option>`).join("");
   $("month").value=keys.includes(cur)?cur:"";
-  $("sub").textContent=POEMS.length?`Nơi lưu giữ ${POEMS.length} vần thơ`:"Nơi lưu giữ những vần thơ";
 }
 
 function hl(s,q){
