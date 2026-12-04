@@ -51,6 +51,14 @@ select{padding:.6rem .7rem;border:1.5px solid var(--line);border-radius:.6rem;ba
 .guide ol,.guide ul{padding-left:1.3rem;margin:.3rem 0}
 .guide li{margin:.35rem 0}
 .guide .tip{background:var(--accent-soft);border-radius:.6rem;padding:.7rem 1rem;margin-top:1.4rem}
+.write label{display:block;font-weight:600;margin:1rem 0 .35rem}
+.write input,.write textarea{width:100%;padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:.6rem;background:#fff;font-family:"Noto Serif",serif;font-size:1.05rem}
+.write textarea{min-height:16rem;line-height:1.8;resize:vertical}
+.write input:focus,.write textarea:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.write .hint{color:var(--muted);font-size:.85rem;margin-top:.25rem}
+.write .send{width:100%;margin-top:1.4rem;font-size:1.1rem;padding:.9rem}
+.msg{border-radius:.6rem;padding:.8rem 1rem;margin-top:1rem}
+.msg.ok{background:#e3f1e0;color:#2d5a27}.msg.err{background:#f8e1de;color:#8a2a1e}
 mark{background:#f6dfa4;color:inherit;border-radius:.15rem}
 footer{color:var(--muted);font-size:.8rem;text-align:center;padding:2.5rem 0 2rem}
 footer a{color:var(--muted)}
@@ -73,6 +81,7 @@ footer a{color:var(--muted)}
       <div class="row">
         <button id="rand" class="btn">🎲 Đọc một bài bất kỳ</button>
         <button id="help" class="btn ghost">❓ Hướng dẫn</button>
+        <button id="write" class="btn ghost" hidden>✍️ Viết bài mới</button>
       </div>
       <div class="size" role="group" aria-label="Cỡ chữ">
         <button class="btn ghost" data-d="-2" aria-label="Chữ nhỏ hơn">A−</button>
@@ -96,7 +105,12 @@ const CONFIG = {
   // Bảng tính nhận bài từ Google Form. Cột: Dấu thời gian | Tên bài | Bài thơ | Ngày sáng tác
   SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1xYirocXyXwKzgIB7aTXrWwqhOgfIYTc5JiSOeACJBJo/gviz/tq?tqx=out:csv&headers=1&gid=1186846908",
   // Link Google Form để tác giả nhập bài (để trống = không hiện công khai trên trang)
-  FORM_URL: ""
+  FORM_URL: "",
+  // Gửi bài thẳng từ trang vào Google Form
+  FORM_POST: "https://docs.google.com/forms/d/e/1FAIpQLScR0pDgrAhSJHAZtRF_E0aHsRalS8x6LK0CqfvS7sJHaynQOw/formResponse",
+  F_TITLE: "entry.815904488", F_TEXT: "entry.709946814", F_DATE: "entry.805128306",
+  // Đường dẫn riêng cho tác giả: <địa chỉ trang>#viet-bai-an-nhien
+  WRITE_HASH: "#viet-bai-an-nhien"
 };
 
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -248,7 +262,50 @@ function showGuide(){
   window.scrollTo({top:0});
 }
 
+function showWrite(){
+  LS.set("anp_author","1"); $("write").hidden=false;
+  const today=new Date(); const iso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+  main.innerHTML=`<article class="poem write">
+  <h2>Viết bài thơ mới</h2>
+  <label for="wTitle">Tên bài thơ <span style="font-weight:400;color:var(--muted)">(có thể bỏ trống)</span></label>
+  <input id="wTitle" type="text" autocomplete="off">
+  <label for="wText">Bài thơ</label>
+  <textarea id="wText" placeholder="Chép hoặc gõ bài thơ vào đây…"></textarea>
+  <label for="wDate">Ngày sáng tác</label>
+  <input id="wDate" type="date" value="${iso}" max="${iso}">
+  <div class="hint">Để nguyên là hôm nay. Chép lại thơ cũ thì chọn đúng ngày đã viết.</div>
+  <button id="wSend" class="btn send">📨 Gửi bài thơ</button>
+  <div id="wMsg"></div>
+  </article>
+  <div class="nav"><span></span><button class="btn ghost" data-home="1">Về danh sách thơ</button><span></span></div>`;
+  const saved=LS.get("anp_draft"); if(saved){try{const d=JSON.parse(saved);$("wTitle").value=d.t||"";$("wText").value=d.x||""}catch(e){}}
+  const keep=()=>LS.set("anp_draft",JSON.stringify({t:$("wTitle").value,x:$("wText").value}));
+  $("wTitle").oninput=keep; $("wText").oninput=keep;
+  $("wSend").onclick=sendPoem;
+  window.scrollTo({top:0});
+}
+
+async function sendPoem(){
+  const t=$("wTitle").value.trim(), x=$("wText").value.replace(/\s+$/,""), d=$("wDate").value, msg=$("wMsg"), b=$("wSend");
+  if(!x.trim()){msg.className="msg err";msg.textContent="Bố chưa nhập bài thơ ạ.";$("wText").focus();return}
+  b.disabled=true; b.textContent="Đang gửi…"; msg.className=""; msg.textContent="";
+  const f=new URLSearchParams();
+  f.append(CONFIG.F_TITLE,t); f.append(CONFIG.F_TEXT,x);
+  if(d){const [y,m,dd]=d.split("-");f.append(CONFIG.F_DATE+"_year",+y);f.append(CONFIG.F_DATE+"_month",+m);f.append(CONFIG.F_DATE+"_day",+dd)}
+  try{
+    await fetch(CONFIG.FORM_POST,{method:"POST",mode:"no-cors",body:f});
+    LS.set("anp_draft","");
+    $("wTitle").value=""; $("wText").value="";
+    msg.className="msg ok"; msg.innerHTML="✅ Đã gửi xong! Bài sẽ hiện trên trang sau ít phút.";
+    setTimeout(async()=>{await load();fillMonths()},4000);
+  }catch(e){
+    msg.className="msg err"; msg.textContent="Chưa gửi được — có thể mạng đang yếu. Bài vẫn được giữ nguyên, bố thử bấm Gửi lại nhé.";
+  }
+  b.disabled=false; b.textContent="📨 Gửi bài thơ";
+}
+
 function route(){
+  if(location.hash===CONFIG.WRITE_HASH){showWrite();return}
   if(location.hash==="#huong-dan"){showGuide();return}
   const m=location.hash.match(/^#bai-(\d+)/);
   m?showPoem(+m[1]):showList();
@@ -262,6 +319,8 @@ main.addEventListener("click",e=>{
 $("home").onclick=()=>{$("q").value="";$("month").value="";location.hash="";showList()};
 $("q").addEventListener("input",()=>{if(location.hash)history.replaceState(null,"",location.pathname);showList()});
 $("month").onchange=()=>{if(location.hash)history.replaceState(null,"",location.pathname);showList()};
+if(LS.get("anp_author")) $("write").hidden=false;
+$("write").onclick=()=>{location.hash=CONFIG.WRITE_HASH.slice(1)};
 $("help").onclick=()=>{location.hash="huong-dan"};
 $("rand").onclick=()=>{if(POEMS.length)location.hash="bai-"+POEMS[Math.floor(Math.random()*POEMS.length)].id};
 window.addEventListener("hashchange",route);
