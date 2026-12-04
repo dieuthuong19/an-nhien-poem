@@ -87,6 +87,24 @@ main{padding-bottom:1rem;min-height:40vh}
 .month{display:flex;align-items:center;gap:.7rem;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.35rem;color:var(--tim);margin:1.8rem 0 .6rem}
 .month::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--vang),transparent)}
 .month svg{width:1.2rem;height:1.2rem;color:var(--vang);flex:none}
+/* Danh sách nhiều bài: nhóm theo năm, mỗi tháng thu gọn được */
+.years{display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;margin:.7rem 0 0}
+.chip{font:inherit;font-size:.85rem;color:var(--tim);background:var(--the);border:1px solid var(--vien);border-radius:999px;padding:.3rem .85rem;cursor:pointer;min-height:2.2rem}
+.chip:hover{border-color:var(--vang)}
+.year{text-align:center;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.9rem;color:var(--tim);margin:2rem 0 .2rem;scroll-margin-top:6rem}
+.year small{display:block;font-family:"Be Vietnam Pro",sans-serif;font-weight:400;font-size:.8rem;color:var(--nhat)}
+.mon{border-bottom:1px solid var(--vien);scroll-margin-top:6rem}
+.mon summary{list-style:none;display:flex;align-items:center;gap:.7rem;cursor:pointer;padding:.8rem .2rem;min-height:3rem;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.35rem;color:var(--tim)}
+.mon summary::-webkit-details-marker{display:none}
+.mon summary svg{width:1.2rem;height:1.2rem;color:var(--vang);flex:none}
+.mon summary .n{margin-left:auto;font-family:"Be Vietnam Pro",sans-serif;font-weight:400;font-size:.8rem;color:var(--nhat);background:var(--the);border:1px solid var(--vien);border-radius:999px;padding:.1rem .65rem;white-space:nowrap}
+.mon summary::after{content:"";flex:none;width:.5rem;height:.5rem;border-right:2px solid var(--vang);border-bottom:2px solid var(--vang);transform:rotate(45deg);margin:0 .4rem .2rem;transition:transform .2s}
+.mon[open] summary::after{transform:rotate(225deg);margin-bottom:-.2rem}
+.mon summary:hover{color:var(--vang)}
+.mon .body{padding:0 0 .9rem}
+.more{display:block;margin:1rem auto 0}
+.item.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{border-color:var(--vang);box-shadow:0 0 0 3px rgba(184,138,62,.35)}}
 .item{display:block;width:100%;text-align:left;background:var(--the);border:1px solid var(--vien);border-left:3px solid var(--vang-nhat);border-radius:var(--r);padding:.85rem 1.1rem;margin:.6rem 0;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
 .item:hover{border-color:var(--vang);border-left-color:var(--vang);box-shadow:0 6px 18px -10px rgba(63,35,80,.35);transform:translateY(-1px)}
 .item .t{font-family:"Noto Serif",serif;font-weight:600;font-size:1.08rem;color:var(--tim)}
@@ -361,28 +379,67 @@ function toTop(){const h=document.querySelector(".hero").offsetHeight;if(window.
 
 function emptyBox(title,sub){return `<div class="empty">${ICON("i-lotus")}<b>${title}</b>${sub||""}</div>`}
 
+// Tháng đang mở (nhớ trong lúc xem trang), bài vừa đọc, số kết quả tìm đang hiện
+const OPEN=new Set(); let LASTID=null, SHOWN=40;
+function itemHtml(p,q){
+  const lines=p.text.split("\n").filter(l=>l.trim());
+  let snip;
+  if(q){const l=lines.find(l=>strip(l).includes(q))||lines[0]||"";snip=hl(l,q)}
+  else snip=esc(lines.filter(l=>l.trim()!==p.title).slice(0,2).join("\n"));
+  return `<button class="item" data-id="${p.id}"><span class="t">${hl(p.title,q)}</span><span class="d">${fmt(p.date)}</span><span class="p">${snip}</span></button>`;
+}
 function showList(){
   const q=strip($("q").value.trim()), m=$("month").value;
   if(!POEMS.length){main.innerHTML=emptyBox("Những vần thơ đầu tiên","đang được viết… Mời bạn quay lại sau nhé.");return}
-  const list=POEMS.filter(p=>(!m||p.key===m)&&(!q||p.s.includes(q)));
-  let h=`<p class="count">${q||m?`Tìm thấy ${list.length} bài`:`${list.length} bài thơ · mới nhất ở trên`}</p>`;
-  if(!list.length) h+=emptyBox("Chưa tìm thấy bài nào","Thử gõ một chữ khác, hoặc chọn “Mọi tháng”.");
-  let cur="";
-  for(const p of list){
-    if(p.key!==cur){cur=p.key;h+=`<h3 class="month">${ICON("i-lotus")}${mlabel(cur)}</h3>`}
-    const lines=p.text.split("\n").filter(l=>l.trim());
-    let snip;
-    if(q){const l=lines.find(l=>strip(l).includes(q))||lines[0]||"";snip=hl(l,q)}
-    else snip=esc(lines.filter(l=>l.trim()!==p.title).slice(0,2).join("\n"));
-    h+=`<button class="item" data-id="${p.id}"><span class="t">${hl(p.title,q)}</span><span class="d">${fmt(p.date)}</span><span class="p">${snip}</span></button>`;
+  let h="";
+  if(q||m){
+    // Đang tìm / lọc tháng: danh sách phẳng, mỗi lần hiện 40 bài
+    const list=POEMS.filter(p=>(!m||p.key===m)&&(!q||p.s.includes(q)));
+    h=`<p class="count">Tìm thấy ${list.length} bài</p>`;
+    if(!list.length) h+=emptyBox("Chưa tìm thấy bài nào","Thử gõ một chữ khác, hoặc chọn “Mọi tháng”.");
+    let cur="";
+    for(const p of list.slice(0,SHOWN)){
+      if(p.key!==cur){cur=p.key;h+=`<h3 class="month">${ICON("i-lotus")}${mlabel(cur)}</h3>`}
+      h+=itemHtml(p,q);
+    }
+    if(list.length>SHOWN) h+=`<button class="btn ghost more" data-more="1">Xem thêm ${Math.min(40,list.length-SHOWN)} bài (còn ${list.length-SHOWN})</button>`;
+    main.innerHTML=h; return;
+  }
+  // Mọi bài: chia theo năm → tháng; tháng thu gọn, bấm để mở
+  const groups=new Map();
+  for(const p of POEMS){if(!groups.has(p.key))groups.set(p.key,[]);groups.get(p.key).push(p)}
+  const keys=[...groups.keys()];
+  if(!OPEN.size&&keys.length) OPEN.add(keys[0]);
+  const years=[...new Set(keys.map(k=>k.slice(0,4)))];
+  const ylabel=y=>y==="khac"?"Chưa rõ ngày":"Năm "+y;
+  h=`<p class="count">${POEMS.length} bài thơ · bấm vào từng tháng để mở</p>`;
+  if(years.length>1) h+=`<div class="years">${years.map(y=>`<button class="chip" data-year="${y}">${y==="khac"?"Chưa rõ ngày":y}</button>`).join("")}</div>`;
+  let curY="";
+  for(const k of keys){
+    const y=k.slice(0,4), ps=groups.get(k);
+    if(y!==curY){curY=y;const n=keys.filter(x=>x.slice(0,4)===y).reduce((a,x)=>a+groups.get(x).length,0);
+      h+=`<h2 class="year" id="nam-${y}">${ylabel(y)}<small>${n} bài</small></h2>`}
+    const lab=k==="khac"?"Chưa rõ ngày":`Tháng ${+k.slice(5)}`;
+    h+=`<details class="mon" data-k="${k}"${OPEN.has(k)?" open":""}><summary>${ICON("i-lotus")}${lab}<span class="n">${ps.length} bài</span></summary><div class="body">${OPEN.has(k)?ps.map(p=>itemHtml(p,"")).join(""):""}</div></details>`;
   }
   main.innerHTML=h;
+  main.querySelectorAll("details.mon").forEach(d=>d.addEventListener("toggle",()=>{
+    const k=d.dataset.k;
+    if(d.open){OPEN.add(k);const b=d.querySelector(".body");if(!b.children.length)b.innerHTML=groups.get(k).map(p=>itemHtml(p,"")).join("")}
+    else OPEN.delete(k);
+  }));
+  if(LASTID){ // quay về đúng bài vừa đọc
+    const it=main.querySelector(`.item[data-id="${LASTID}"]`);
+    if(it){it.scrollIntoView({block:"center"});it.classList.add("flash")}
+    LASTID=null;
+  }
 }
 
 function showPoem(id){
   const i=POEMS.findIndex(p=>p.id===id);
   if(i<0){showList();return}
   const p=POEMS[i], newer=POEMS[i-1], older=POEMS[i+1];
+  LASTID=p.id; OPEN.add(p.key);
   document.title=`${p.title} · An Nhiên Poem`;
   main.innerHTML=`${BACK}<article class="poem">${FRAME}
     <h2>${esc(p.title)}</h2>
@@ -537,18 +594,20 @@ function route(){
 
 /* ===== Sự kiện ===== */
 main.addEventListener("click",e=>{
-  const b=e.target.closest("[data-id],[data-home],[data-share],[data-edit]"); if(!b) return;
+  const b=e.target.closest("[data-id],[data-home],[data-share],[data-edit],[data-more],[data-year]"); if(!b) return;
+  if(b.dataset.more){SHOWN+=40;const y=window.scrollY;showList();window.scrollTo({top:y});return}
+  if(b.dataset.year){const el=$("nam-"+b.dataset.year);if(el)el.scrollIntoView({behavior:"smooth"});return}
   if(b.dataset.share){sharePoem();return}
   if(b.dataset.edit){location.hash="sua-bai-"+b.dataset.edit;return}
   if(b.dataset.home){goHome();return}
   location.hash="bai-"+b.dataset.id;
 });
 const clearHash=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search)};
-function goHome(){$("q").value="";$("month").value="";clearHash();route()}
+function goHome(){SHOWN=40;$("q").value="";$("month").value="";clearHash();route()}
 $("home").onclick=e=>{if(!e.target.closest(".avatar"))goHome()};
 $("home").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}};
-$("q").addEventListener("input",()=>{clearHash();document.title="An Nhiên Poem";showList()});
-$("month").onchange=()=>{clearHash();document.title="An Nhiên Poem";showList()};
+$("q").addEventListener("input",()=>{SHOWN=40;clearHash();document.title="An Nhiên Poem";showList()});
+$("month").onchange=()=>{SHOWN=40;clearHash();document.title="An Nhiên Poem";showList()};
 $("rand").onclick=()=>{if(POEMS.length)location.hash="bai-"+POEMS[Math.floor(Math.random()*POEMS.length)].id;else toast("Chưa có bài thơ nào")};
 if(LS.get("anp_author")) $("write").hidden=false;
 $("write").onclick=()=>{location.hash=CONFIG.WRITE_HASH.slice(1)};
