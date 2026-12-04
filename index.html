@@ -136,8 +136,9 @@ footer .lotus{width:1.6rem;height:1.6rem;color:var(--vang-nhat);display:block;ma
 
 @media (max-width:560px){
   .brand h1{font-size:2.4rem}
-  .poem{padding:2.2rem 1.1rem 1.8rem}
-  .poem .text{font-size:1.06rem}
+  .wrap{padding:0 .7rem}
+  .poem{padding:2.2rem .95rem 1.8rem}
+  .poem .text{font-size:1rem}
   .tools{position:static;padding:.6rem 0}
   .search{flex-basis:100%}
   select{flex:1 1 9rem;min-width:0}
@@ -201,7 +202,7 @@ footer .lotus{width:1.6rem;height:1.6rem;color:var(--vang-nhat);display:block;ma
         <svg aria-hidden="true"><use href="#i-search"/></svg>
         <input id="q" type="search" placeholder="Tìm bài thơ…" autocomplete="off">
       </label>
-      <select id="month" aria-label="Chọn tháng"><option value="">Tất cả các tháng</option></select>
+      <select id="month" aria-label="Chọn tháng"><option value="">Mọi tháng</option></select>
     </div>
     <div class="row actions">
       <button id="rand" type="button" class="btn"><svg aria-hidden="true"><use href="#i-dice"/></svg><span class="long">Đọc một bài bất kỳ</span><span class="short">Ngẫu nhiên</span></button>
@@ -303,7 +304,7 @@ async function load(){
 /* ===== Hiển thị ===== */
 function fillMonths(){
   const keys=[...new Set(POEMS.map(p=>p.key))], cur=$("month").value;
-  $("month").innerHTML='<option value="">Tất cả các tháng</option>'+
+  $("month").innerHTML='<option value="">Mọi tháng</option>'+
     keys.map(k=>`<option value="${k}">${mlabel(k)} (${POEMS.filter(p=>p.key===k).length} bài)</option>`).join("");
   $("month").value=keys.includes(cur)?cur:"";
   $("sub").textContent=POEMS.length?`Nơi lưu giữ ${POEMS.length} vần thơ`:"Nơi lưu giữ những vần thơ";
@@ -334,7 +335,7 @@ function showList(){
   if(!POEMS.length){main.innerHTML=emptyBox("Những vần thơ đầu tiên","đang được viết… Mời bạn quay lại sau nhé.");return}
   const list=POEMS.filter(p=>(!m||p.key===m)&&(!q||p.s.includes(q)));
   let h=`<p class="count">${q||m?`Tìm thấy ${list.length} bài`:`${list.length} bài thơ · mới nhất ở trên`}</p>`;
-  if(!list.length) h+=emptyBox("Chưa tìm thấy bài nào","Thử gõ một chữ khác, hoặc chọn “Tất cả các tháng”.");
+  if(!list.length) h+=emptyBox("Chưa tìm thấy bài nào","Thử gõ một chữ khác, hoặc chọn “Mọi tháng”.");
   let cur="";
   for(const p of list){
     if(p.key!==cur){cur=p.key;h+=`<h3 class="month">${ICON("i-lotus")}${mlabel(cur)}</h3>`}
@@ -385,7 +386,7 @@ function showGuide(){
     <li>Muốn xem lại tất cả: xóa hết chữ trong ô tìm.</li>
   </ul>
   <h3>📅 Xem theo tháng</h3>
-  <ul><li>Bấm ô <b>Tất cả các tháng</b> rồi chọn tháng muốn xem. Số trong ngoặc là số bài của tháng đó.</li></ul>
+  <ul><li>Bấm ô <b>Mọi tháng</b> rồi chọn tháng muốn xem. Số trong ngoặc là số bài của tháng đó.</li></ul>
   <h3>🎲 Đọc một bài bất kỳ</h3>
   <ul><li>Bấm nút này để trang chọn ngẫu nhiên một bài — cách hay để đọc lại những bài cũ.</li></ul>
   <h3>🔠 Chữ to, chữ nhỏ</h3>
