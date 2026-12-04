@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>An Nhiên Poem</title>
-<meta name="description" content="Nơi lưu giữ những vần thơ mỗi ngày.">
+<meta name="description" content="Thơ Tôn Thất Dụng — nơi lưu giữ những vần thơ mỗi ngày.">
 <meta name="theme-color" content="#3f2350">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233f2350'/%3E%3Cpath d='M32 14c5 7 7 13 7 19s-3 11-7 13c-4-2-7-7-7-13s2-12 7-19z' fill='%23d9b56a'/%3E%3Cpath d='M32 46c-6-1-13-5-16-12 7 0 12 3 16 8 4-5 9-8 16-8-3 7-10 11-16 12z' fill='%23e9d3a1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,6 +54,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand .kicker{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--vang-nhat)}
 .brand h1{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:3rem;line-height:1.05;margin:.25rem 0 .2rem;color:#fbf4e4;letter-spacing:.01em}
 .brand h1 span{font-style:normal;font-weight:500;font-size:.5em;letter-spacing:.3em;display:block;color:var(--vang-nhat);margin-top:.35rem;text-transform:uppercase}
+.brand .author{margin:.55rem 0 0;font-family:"Noto Serif",serif;font-weight:600;font-size:1.05rem;letter-spacing:.04em;color:#fbf4e4}
+.brand .author::before,.brand .author::after{content:"";display:inline-block;width:1.6rem;height:1px;background:var(--vang-nhat);vertical-align:middle;margin:0 .6rem}
 .brand p{margin:.4rem 0 0;font-family:"Noto Serif",serif;font-style:italic;color:#dccfe0;font-size:.92rem}
 .bridge{display:block;width:100%;max-width:40rem;margin:.6rem auto 0;height:auto;position:relative}
 
@@ -102,6 +104,7 @@ mark{background:#f3dea6;color:inherit;border-radius:.2rem;padding:0 .05em}
 .poem .text{font-family:"Noto Serif",serif;font-size:1.14rem;line-height:1.85;width:fit-content;max-width:100%;margin:0 auto;overflow-wrap:break-word}
 .poem .text .l{padding-left:1.4em;text-indent:-1.4em;margin:.12em 0}
 .poem .text .gap{height:.9em}
+.poem .sign{text-align:center;margin-top:.3rem;color:var(--tim-2);font-family:"Noto Serif",serif;font-style:italic;font-size:.95rem}
 .sign-lotus{display:block;width:1.6rem;height:1.6rem;margin:1.8rem auto 0;color:var(--vang)}
 .nav{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:center}
 .nav > :first-child{justify-self:start}.nav > :last-child{justify-self:end}
@@ -179,6 +182,7 @@ footer .lotus{width:1.6rem;height:1.6rem;color:var(--vang-nhat);display:block;ma
     <div class="brand" id="home" role="link" tabindex="0" aria-label="Về trang đầu">
       <div class="kicker">Thi tập</div>
       <h1>An Nhiên<span>Poem</span></h1>
+      <div class="author">Thơ Tôn Thất Dụng</div>
       <p id="sub">Nơi lưu giữ những vần thơ</p>
     </div>
     <!-- Cầu Trường Tiền trên sông Hương -->
@@ -219,7 +223,7 @@ footer .lotus{width:1.6rem;height:1.6rem;color:var(--vang-nhat);display:block;ma
   <div class="wrap">
     <svg class="lotus" aria-hidden="true"><use href="#i-lotus"/></svg>
     <div><a href="#huong-dan">Hướng dẫn sử dụng</a></div>
-    <div style="margin-top:.4rem">© An Nhiên Poem · Thơ thuộc bản quyền của tác giả</div>
+    <div style="margin-top:.4rem">© An Nhiên Poem · Thơ Tôn Thất Dụng · Bản quyền thuộc về tác giả</div>
     <div id="authorLink" style="margin-top:.4rem"></div>
   </div>
 </footer>
@@ -359,7 +363,7 @@ function showPoem(id){
     <div class="date">${fmtLong(p.date)}</div>
     ${ICON("i-orn","orn")}
     <div class="text">${p.text.split("\n").map(l=>l.trim()?`<div class="l">${esc(l)}</div>`:`<div class="gap"></div>`).join("")}</div>
-    ${ICON("i-lotus","sign-lotus")}
+    ${ICON("i-lotus","sign-lotus")}<div class="sign">Tôn Thất Dụng</div>
   </article>
   <div class="share-row"><button class="btn ghost" data-share="1">${ICON("i-share")}Gửi bài này cho người thân</button></div>
   <div class="nav">
