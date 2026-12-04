@@ -501,6 +501,7 @@ async function sendPoem(){
     if(ed){
       // Hiện ngay bản sửa trên máy này, rồi tải lại từ bảng
       const p=POEMS.find(q=>q.ts===ed.ts); if(p){p.title=t||x.split("\n")[0];p.text=x;if(d)p.date=parseDate(d);p.key=mkey(p.date);p.s=strip(p.title+"\n"+x)}
+      POEMS.sort((a,b)=>(b.date||0)-(a.date||0)); POEMS.forEach((q,i)=>q.id=POEMS.length-i); fillMonths();
       msg.className="msg ok"; msg.textContent="✅ Đã lưu bài sửa! Mọi người sẽ thấy bản mới sau ít phút.";
     }else{
       LS.set("anp_draft","");
