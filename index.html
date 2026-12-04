@@ -596,7 +596,7 @@ function route(){
 main.addEventListener("click",e=>{
   const b=e.target.closest("[data-id],[data-home],[data-share],[data-edit],[data-more],[data-year]"); if(!b) return;
   if(b.dataset.more){SHOWN+=40;const y=window.scrollY;showList();window.scrollTo({top:y});return}
-  if(b.dataset.year){const el=$("nam-"+b.dataset.year);if(el)el.scrollIntoView({behavior:"smooth"});return}
+  if(b.dataset.year){const el=$("nam-"+b.dataset.year);if(el)el.scrollIntoView();return}
   if(b.dataset.share){sharePoem();return}
   if(b.dataset.edit){location.hash="sua-bai-"+b.dataset.edit;return}
   if(b.dataset.home){goHome();return}
