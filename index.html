@@ -113,6 +113,8 @@ mark{background:#f3dea6;color:inherit;border-radius:.2rem;padding:0 .05em}
 .nav > :first-child{justify-self:start}.nav > :last-child{justify-self:end}
 .nav .btn{white-space:nowrap}
 @media (max-width:560px){.nav .btn{padding:.5rem .75rem;font-size:.9rem}}
+.back-row{margin:1.1rem 0 -.6rem}
+.back-row .btn{padding:.45rem 1rem;font-size:.92rem}
 .share-row{display:flex;justify-content:center;margin:0 0 1rem}
 
 /* ===== Hướng dẫn & viết bài ===== */
@@ -260,6 +262,7 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 const $=id=>document.getElementById(id);
 const main=$("main");
 const ICON=(id,cls="")=>`<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const BACK=`<div class="back-row"><button class="btn ghost" data-home="1">← Danh sách</button></div>`;
 const FRAME=`${ICON("i-corner","corner tl")}${ICON("i-corner","corner tr")}${ICON("i-corner","corner bl")}${ICON("i-corner","corner br")}`;
 
 /* ===== Dữ liệu ===== */
@@ -371,7 +374,7 @@ function showPoem(id){
   if(i<0){showList();return}
   const p=POEMS[i], newer=POEMS[i-1], older=POEMS[i+1];
   document.title=`${p.title} · An Nhiên Poem`;
-  main.innerHTML=`<article class="poem">${FRAME}
+  main.innerHTML=`${BACK}<article class="poem">${FRAME}
     <h2>${esc(p.title)}</h2>
     <div class="date">${fmtLong(p.date)}</div>
     ${ICON("i-orn","orn")}
@@ -389,7 +392,7 @@ function showPoem(id){
 
 function showAbout(){
   document.title="Về tác giả · An Nhiên Poem";
-  main.innerHTML=`<article class="poem page about">${FRAME}
+  main.innerHTML=`${BACK}<article class="poem page about">${FRAME}
   <h2>Về tác giả</h2>
   ${ICON("i-orn","orn")}
   <img class="portrait" src="img/chan-dung.jpg" alt="Chân dung nhà thơ Tôn Thất Dụng" loading="lazy">
@@ -409,7 +412,7 @@ function showAbout(){
 }
 
 function showGuide(){
-  main.innerHTML=`<article class="poem page guide">${FRAME}
+  main.innerHTML=`${BACK}<article class="poem page guide">${FRAME}
   <h2>Hướng dẫn sử dụng</h2>
   ${ICON("i-orn","orn")}
   <h3>📖 Đọc thơ</h3>
@@ -448,7 +451,7 @@ function showGuide(){
 function showWrite(){
   LS.set("anp_author","1"); $("write").hidden=false;
   const today=new Date(); const iso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
-  main.innerHTML=`<article class="poem page write">${FRAME}
+  main.innerHTML=`${BACK}<article class="poem page write">${FRAME}
   <h2>Viết bài thơ mới</h2>
   ${ICON("i-orn","orn")}
   <label for="wTitle">Tên bài thơ <small>(có thể bỏ trống)</small></label>
